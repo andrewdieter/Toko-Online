@@ -12,6 +12,8 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Forms\Components\Select;
+use Filament\Tables\Columns\TextColumn;
 
 class ProductResource extends Resource
 {
@@ -38,11 +40,26 @@ class ProductResource extends Resource
                 Forms\Components\TextInput::make('quantity')
                     ->required()
                     ->numeric(),
+                Forms\Components\Select::make('categories.id')
+                    ->relationship('categories','category_name')
+                    ->multiple()
+                    ->required()
+                    ->preload(),
                 Forms\Components\SpatieMediaLibraryFileUpload::make('product_image')
-                ->collection('product_images')
-                ->label('Product image')
-                ->image()
-                ->required(),
+                    ->collection('product_images')
+                    ->label('Product image')
+                    ->image()
+                    ->required(),
+                Forms\Components\Textarea::make('product_description_short')
+                    ->required()
+                    ->rows(5)
+                    ->maxLength(255),
+                Forms\Components\RichEditor::make('product_description_long')
+                    ->columnSpanFull()
+                    ->required(),
+                Forms\Components\Select::make('tags')
+                    ->relationship('tags', 'name') // Mengambil nama dari tabel tags
+                    ->preload(),
             ]);
     }
 
@@ -53,11 +70,11 @@ class ProductResource extends Resource
                  
 
                Tables\Columns\SpatieMediaLibraryImageColumn::make('product_image')
-               ->collection('product_images')
-               ->label('Product image')
-               ->circular() //  bikin gambar bulat
-                ->height(60) // tinggi thumbnail
-                ->width(60),
+                    ->collection('product_images')
+                    ->label('Product image')
+                    ->circular() //  bikin gambar bulat
+                    ->height(60) // tinggi thumbnail
+                    ->width(60),
 
                 Tables\Columns\TextColumn::make('product_name')
                     ->searchable(),
@@ -72,6 +89,12 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('quantity')
                     ->numeric()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('product_description_short')
+                    ->label('Deskripsi singkat')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('categories.category_name')
+                    ->badge()
+                    ->color('success'),   
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -80,6 +103,10 @@ class ProductResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('tags.name')
+                    ->badge()
+                    ->color('success') // Atau hapus baris ini jika ingin warna default
+                    ->separator(','),
             ])
             ->filters([
                 //
